@@ -10,8 +10,8 @@
     temperature_correction(model, T) → Float64 or corrected rate
 
 Return the dimensionless temperature-correction factor at temperature `T` for
-an [`AbstractArrheniusModel`](@ref). The factor equals 1.0 at the model's
-reference temperature `T_ref`.
+an [`AbstractArrheniusModel`](@ref) or [`AbstractQ10Model`](@ref). The factor equals
+1.0 at the model's reference temperature `T_ref` (less where inactivation terms act there).
 
 `T` must be a Unitful temperature quantity (e.g. `30.0u"°C"`); bare numbers are rejected.
 

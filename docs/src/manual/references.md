@@ -9,6 +9,13 @@ arises in biology and ecology. *Proceedings of the National Academy of Sciences*
 Brière, J.-F., Pracros, P., Le Roux, A.-Y. and Pierre, J.-S. (1999). A novel rate model of temperature-dependent
 development for arthropods. *Environmental Entomology* 28: 22–29.
 
+Collatz, G. J., Ball, J. T., Grivet, C. and Berry, J. A. (1991). Physiological and environmental regulation of
+stomatal conductance, photosynthesis and transpiration: a model that includes a laminar boundary layer.
+*Agricultural and Forest Meteorology* 54: 107–136.
+
+Collatz, G. J., Ribas-Carbo, M. and Berry, J. A. (1992). Coupled photosynthesis–stomatal conductance model for leaves
+of C4 plants. *Australian Journal of Plant Physiology* 19: 519–538.
+
 Deutsch, C. A., Tewksbury, J. J., Huey, R. B., Sheldon, K. S., Ghalambor, C. K., Haak, D. C. and Martin, P. R. (2008).
 Impacts of climate warming on terrestrial ectotherms across latitude. *Proceedings of the National Academy of
 Sciences* 105: 6668–6672.

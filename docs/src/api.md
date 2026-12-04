@@ -13,6 +13,7 @@ survival_time
 ```@docs
 AbstractTPCModel
 AbstractArrheniusModel
+AbstractQ10Model
 AbstractPhenomenologicalModel
 AbstractTDTModel
 AbstractRepairModel
@@ -32,6 +33,14 @@ SharpSchoolDEBModel
 sharpe_schoolfield_deb
 JohnsonLewinModel
 johnson_lewin
+```
+
+## Q10 models
+
+```@docs
+Q10Model
+Q10InactivationModel
+q10_inactivation
 ```
 
 ## Thermal performance curves

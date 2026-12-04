@@ -51,7 +51,7 @@ From a body temperature time series, for example hourly over a day, ThermalPhysi
 
 - the rate of any process, from a [thermal performance curve](performance_curves.md), and the time available for
   activity at a given level of performance,
-- the [temperature correction](arrhenius.md) of physiological rates, such as those of a DEB model, and its mean
+- the [temperature correction](temperature_correction.md) of physiological rates, such as those of a DEB model, and its mean
   over a day, or the [constant temperature equivalent](fluctuating.md) of the fluctuating body temperature,
 - the [heat injury](thermal_death.md) accumulated when the body temperature exceeds the thermal limits, and the
   survival of heatwaves.
@@ -84,7 +84,7 @@ There are three families of models, each with its own function:
 
 | Family | Function | Output | Parameters in |
 |:-------|:---------|:-------|:--------------|
-| [Arrhenius](arrhenius.md) | [`temperature_correction`](@ref) | Factor equal to 1 at ``T_{ref}``, or a corrected rate | K |
+| [Temperature correction](temperature_correction.md) | [`temperature_correction`](@ref) | Factor equal to 1 at ``T_{ref}``, or a corrected rate | K |
 | [Phenomenological](performance_curves.md) | [`thermal_performance`](@ref) | Absolute or relative rate | °C or K |
 | [Thermal death time](thermal_death.md) | [`survival_time`](@ref) | Median time to knockdown | °C or K, and time |
 

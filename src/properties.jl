@@ -16,6 +16,7 @@ optimal_temperature(m::DeutschModel)       = m.optimal_temperature
 optimal_temperature(m::GaussianModel)      = m.optimal_temperature
 optimal_temperature(m::Thomas2017Model)    = m.optimal_temperature
 optimal_temperature(::ArrheniusModel)      = Inf * u"K"   # monotone — no finite peak
+optimal_temperature(::Q10Model)            = Inf * u"K"
 
 function optimal_temperature(m::AbstractTPCModel)
     # Numerical search over a reasonable °C range (bare Float64 domain; wrapped
@@ -176,7 +177,13 @@ function constant_temperature_equivalent(m::ArrheniusModel, T_series)
     m.T_A / (m.T_A / m.T_ref - log(mean_tc))
 end
 
-function constant_temperature_equivalent(m::AbstractArrheniusModel, T_series;
+function constant_temperature_equivalent(m::Q10Model, T_series)
+    mean_tc = mean(temperature_correction.(Ref(m), T_series))
+    # Analytic: Q10^((T_eq - T_ref)/10 K) = mean_tc → T_eq = T_ref + 10 K × log(mean_tc)/log(Q10)
+    m.T_ref + 10.0u"K" * log(mean_tc) / log(m.Q10)
+end
+
+function constant_temperature_equivalent(m::Union{AbstractArrheniusModel,AbstractQ10Model}, T_series;
         T_bounds=nothing)
     Tk_series = _strict_K.(T_series)
     bounds = something(T_bounds, (minimum(Tk_series) - 5.0, maximum(Tk_series) + 5.0))
@@ -206,9 +213,9 @@ end
 """
     mean_correction_factor(m, T_series) → Float64
 
-Mean Arrhenius temperature-correction factor over `T_series`.
+Mean temperature-correction factor (Arrhenius or Q10 model) over `T_series`.
 """
-mean_correction_factor(m::AbstractArrheniusModel, T_series) =
+mean_correction_factor(m::Union{AbstractArrheniusModel,AbstractQ10Model}, T_series) =
     mean(temperature_correction.(Ref(m), T_series))
 
 """

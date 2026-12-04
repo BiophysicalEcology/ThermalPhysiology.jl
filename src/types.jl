@@ -18,6 +18,14 @@ Parameters are stored in Kelvin (T_A, T_ref). DEBtool convention.
 abstract type AbstractArrheniusModel <: AbstractTPCModel end
 
 """
+    AbstractQ10Model <: AbstractTPCModel
+
+Temperature-correction models with a constant ``Q_{10}`` ([`Q10Model`](@ref),
+[`Q10InactivationModel`](@ref)), evaluated with [`temperature_correction`](@ref).
+"""
+abstract type AbstractQ10Model <: AbstractTPCModel end
+
+"""
     AbstractPhenomenologicalModel <: AbstractTPCModel
 
 Abstract type for phenomenological TPC shape models.

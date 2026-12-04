@@ -5,6 +5,7 @@ module ThermalPhysiology
 include("types.jl")
 include("utils.jl")
 include("arrhenius.jl")
+include("q10.jl")
 include("phenomenological.jl")
 include("thermal_death.jl")
 include("properties.jl")
@@ -14,12 +15,15 @@ include("registry.jl")
 # ── Exports ────────────────────────────────────────────────────────────────────
 
 # Abstract types
-export AbstractTPCModel, AbstractArrheniusModel, AbstractPhenomenologicalModel, AbstractTDTModel,
+export AbstractTPCModel, AbstractArrheniusModel, AbstractQ10Model, AbstractPhenomenologicalModel, AbstractTDTModel,
        AbstractRepairModel
 
 # Arrhenius-family structs
 export ArrheniusModel, SharpSchoolHighModel, SharpSchoolLowModel, SharpSchoolFullModel,
        SharpSchoolDEBModel, JohnsonLewinModel
+
+# Q10 structs
+export Q10Model, Q10InactivationModel
 
 # Phenomenological TPC structs
 export UniversalTPCModel, DeutschModel, Briere1Model, Briere2Model,
@@ -35,7 +39,7 @@ export thermal_performance, temperature_correction, survival_time
 # Named constructors
 export sharpe_schoolfield, sharpe_schoolfield_deb,
        sharpe_schoolfield_high, sharpe_schoolfield_low,
-       johnson_lewin, utpc, deutsch, briere, gaussian, thomas, pawar, lactin2,
+       johnson_lewin, q10_inactivation, utpc, deutsch, briere, gaussian, thomas, pawar, lactin2,
        log_linear_tdt, tolerance_landscape
 
 # TPC properties
