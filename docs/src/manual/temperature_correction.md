@@ -1,9 +1,10 @@
-# Arrhenius models
+# Temperature correction
 
-The Arrhenius-family models give the factor by which a rate at a reference temperature ``T_{ref}`` is multiplied to
-give the rate at temperature ``T``. They are used to correct rates for temperature in Dynamic Energy Budget (DEB)
-models (Kooijman 2010), and describe the rise of rates with temperature from enzyme kinetics, with or without the
-inactivation of enzymes at low and high temperatures (Sharpe and DeMichele 1977, Schoolfield et al. 1981).
+Temperature-correction models give the factor by which a rate at a reference temperature ``T_{ref}`` is multiplied
+to give the rate at temperature ``T``. The Arrhenius family describes the rise of rates with temperature from enzyme
+kinetics, with or without the inactivation of enzymes at low and high temperatures (Sharpe and DeMichele 1977,
+Schoolfield et al. 1981), and is used to correct rates in Dynamic Energy Budget (DEB) models (Kooijman 2010). The
+``Q_{10}`` models (below) use a constant factor per 10 K instead.
 
 ```@setup arrhenius
 using Main.FigureHelpers
@@ -189,6 +190,50 @@ fig
 
 Schoolfield et al. (1981) used the slopes of the three regions of this plot to estimate the parameters, which is how
 the fits of these models are started, see [Fitting to data](fitting.md#Sharpe-Schoolfield-models).
+
+## Constant ``Q_{10}``
+
+The temperature coefficient ``Q_{10}`` (van 't Hoff) is the factor by which a rate changes over 10 K. From rates
+``R_1`` and ``R_2`` at ``T_1`` and ``T_2``:
+
+```math
+Q_{10} = \left(\frac{R_2}{R_1}\right)^{10\,\mathrm{K}/(T_2 - T_1)}
+```
+
+It is a general measure of thermal sensitivity, and is about 2–3 for most biological rates.
+[`Q10Model`](@ref) holds it constant, so that the rate relative to ``T_{ref}`` is
+
+```math
+f(T) = Q_{10}^{(T - T_{ref})/10\,\mathrm{K}}
+```
+
+An Arrhenius model has a ``Q_{10}`` that falls as temperature rises. Matched over 25–35 °C, it is lower than the
+constant-``Q_{10}`` model at both ends:
+
+```@example arrhenius
+q10 = Q10Model(Q10 = 2.0, T_ref = 25.0u"°C")
+matched = ArrheniusModel(T_A = log(2) * 298.15 * 308.15 / 10 * u"K", T_ref = 25.0u"°C")
+temperatures = [5.0, 25.0, 35.0, 45.0] .* u"°C"
+q10.(temperatures), matched.(temperatures)
+```
+
+[`Q10InactivationModel`](@ref), built with [`q10_inactivation`](@ref), adds logistic inactivation at low and high
+temperatures:
+
+```math
+r(T) = r_{ref} \frac{Q_{10}^{(T - T_{ref})/10\,\mathrm{K}}}
+       {\left(1 + e^{s_L (T_L - T)}\right)\left(1 + e^{s_H (T - T_H)}\right)}
+```
+
+Each term halves the rate at ``T_L`` or ``T_H``, with slopes ``s_L`` and ``s_H``. For example, Collatz et al. (1992)
+used ``Q_{10}`` = 2, ``T_L`` = 13 °C, ``T_H`` = 36 °C and slopes of 0.3 K⁻¹ for C4 photosynthesis:
+
+```@example arrhenius
+c4 = q10_inactivation(q10 = 2.0, reference_temperature = 25.0u"°C",
+                      low_temperature = 13.0u"°C", low_slope = 0.3u"K^-1",
+                      high_temperature = 36.0u"°C", high_slope = 0.3u"K^-1")
+c4.([10.0, 25.0, 30.0, 40.0] .* u"°C")
+```
 
 ## Rates
 

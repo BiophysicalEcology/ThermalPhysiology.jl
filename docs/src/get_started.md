@@ -14,7 +14,7 @@ There are three families of models, each with its own function:
 
 | Family | Function | Returns |
 |:-------|:---------|:--------|
-| [Arrhenius](manual/arrhenius.md) | [`temperature_correction`](@ref) | a correction factor, 1 at the reference temperature, or a corrected rate |
+| [Temperature correction](manual/temperature_correction.md) | [`temperature_correction`](@ref) | a correction factor, 1 at the reference temperature, or a corrected rate |
 | [Thermal performance curves](manual/performance_curves.md) | [`thermal_performance`](@ref) | an absolute or relative rate |
 | [Thermal death time](manual/thermal_death.md) | [`survival_time`](@ref) | the median time to knockdown at a constant temperature |
 

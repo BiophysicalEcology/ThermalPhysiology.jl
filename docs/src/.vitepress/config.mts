@@ -20,7 +20,7 @@ const navTemp = {
     { text: 'Manual',
       items: [
         { text: 'Introduction', link: '/manual/introduction' },
-        { text: 'Arrhenius models', link: '/manual/arrhenius' },
+        { text: 'Temperature correction', link: '/manual/temperature_correction' },
         { text: 'Thermal performance curves', link: '/manual/performance_curves' },
         { text: 'Thermal death time', link: '/manual/thermal_death' },
         { text: 'Fluctuating temperatures', link: '/manual/fluctuating' },
@@ -115,7 +115,7 @@ export default defineConfig({
       { text: 'Manual',
       items: [
         { text: 'Introduction', link: '/manual/introduction' },
-        { text: 'Arrhenius models', link: '/manual/arrhenius' },
+        { text: 'Temperature correction', link: '/manual/temperature_correction' },
         { text: 'Thermal performance curves', link: '/manual/performance_curves' },
         { text: 'Thermal death time', link: '/manual/thermal_death' },
         { text: 'Fluctuating temperatures', link: '/manual/fluctuating' },

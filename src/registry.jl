@@ -3,7 +3,7 @@
 struct ThermalModelEntry
     name::String
     model_type::Type
-    family::Symbol          # :arrhenius, :phenomenological, :tdt
+    family::Symbol          # :arrhenius, :q10, :phenomenological, :tdt
     description::String
     parameters::Vector{Symbol}
     reference::String
@@ -16,7 +16,7 @@ Global registry of all thermal models provided by ThermalPhysiology.jl.
 Keys are `Symbol` names (e.g. `:arrhenius`, `:utpc`, `:log_linear_tdt`).
 
 Use [`model_names`](@ref) to list keys and [`thermal_models`](@ref) to retrieve entries,
-optionally filtered by `:arrhenius`, `:phenomenological`, or `:tdt` family.
+optionally filtered by `:arrhenius`, `:q10`, `:phenomenological`, or `:tdt` family.
 """
 const THERMAL_REGISTRY = Dict{Symbol, ThermalModelEntry}(
     :arrhenius => ThermalModelEntry(
@@ -66,6 +66,22 @@ const THERMAL_REGISTRY = Dict{Symbol, ThermalModelEntry}(
         "Original enzyme kinetics model with high-T deactivation",
         [:T_A, :T_ref, :T_H, :T_AH, :rate_at_reference],
         "Johnson & Lewin (1946) J Cell Comp Physiol 28:47"
+    ),
+    :q10 => ThermalModelEntry(
+        "Q10",
+        Q10Model,
+        :q10,
+        "Constant-Q10 temperature correction: Q10^((T - T_ref)/10 K)",
+        [:Q10, :T_ref],
+        "classic"
+    ),
+    :q10_inactivation => ThermalModelEntry(
+        "Q10 with inactivation",
+        Q10InactivationModel,
+        :q10,
+        "Q10^((T - T_ref)/10 K) / ((1 + exp(s_L (T_L - T))) (1 + exp(s_H (T - T_H))))",
+        [:Q10, :T_ref, :T_L, :s_L, :T_H, :s_H, :rate_at_reference],
+        "Collatz, Ribas-Carbo & Berry (1992) Aust J Plant Physiol 19:519"
     ),
     :utpc => ThermalModelEntry(
         "Universal TPC",

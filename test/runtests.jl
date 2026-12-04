@@ -31,6 +31,31 @@ using Random
         @test tc <= 1.0  # low_term and high_term both present
     end
 
+    @testset "Q10 models" begin
+        m = Q10Model(Q10=2.0, T_ref=25.0u"°C")
+        @test m(25.0u"°C") ≈ 1.0
+        @test m(35.0u"°C") ≈ 2.0
+        @test m(5.0u"°C") ≈ 0.25
+        @test optimal_temperature(m) == Inf * u"K"
+        @test_throws ArgumentError m(25.0)                          # bare number rejected
+        @test_throws ArgumentError Q10Model(Q10=-1.0, T_ref=25.0u"°C")
+
+        # Collatz et al. (1992) C4 capacity: Q10 2 over logistic low (13 °C) and high (36 °C) terms
+        c4 = q10_inactivation(q10=2.0, reference_temperature=25.0u"°C", low_temperature=13.0u"°C",
+                              low_slope=0.3u"K^-1", high_temperature=36.0u"°C", high_slope=0.3u"K^-1")
+        collatz(T) = 2.0^((T - 25) / 10) / ((1 + exp(0.3 * (13 - T))) * (1 + exp(0.3 * (T - 36))))
+        @test all(T -> c4(T * u"°C") ≈ collatz(T), 0.0:5.0:50.0)
+        @test c4(30.0u"°C") > c4(20.0u"°C") && c4(30.0u"°C") > c4(40.0u"°C")   # peaks between the limits
+        @test_throws ArgumentError q10_inactivation(q10=2.0, reference_temperature=25.0u"°C", low_temperature=13.0u"°C",
+                              low_slope=0.3, high_temperature=36.0u"°C", high_slope=0.3u"K^-1")
+
+        # CTE: analytic for Q10Model; with Q10 > 1 the correction is convex, so CTE > mean temperature
+        T_series = collect(15.0:1.0:35.0) .* u"°C"
+        cte = constant_temperature_equivalent(m, T_series)
+        @test m(cte) ≈ mean_correction_factor(m, T_series)
+        @test ustrip(u"°C", uconvert(u"°C", cte)) > 25.0
+    end
+
     @testset "rate_at_reference=nothing gives bare correction" begin
         # Omitting rate_at_reference returns the dimensionless correction;
         # supplying one returns rate_at_reference * correction (units preserved).
@@ -445,6 +470,7 @@ using Random
     @testset "registry" begin
         names = model_names()
         @test :arrhenius in names
+        @test :q10 in names
         @test :utpc in names
         @test :log_linear_tdt in names
         @test :tolerance_landscape in names

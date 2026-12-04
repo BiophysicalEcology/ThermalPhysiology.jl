@@ -6,7 +6,7 @@ layout: home
 hero:
   name: "ThermalPhysiology.jl"
   text: "Thermal performance and tolerance"
-  tagline: "thermal performance curves, Arrhenius temperature corrections and thermal death time models for biophysical ecology, with units."
+  tagline: "thermal performance curves, temperature corrections and thermal death time models for biophysical ecology, with units."
   actions:
     - theme: brand
       text: Get Started
@@ -19,9 +19,9 @@ hero:
       link: /api
 
 features:
-  - title: 🔥 Arrhenius corrections
-    details: <a class="highlight-link">Arrhenius</a>, Sharpe-Schoolfield and Johnson-Lewin temperature corrections of rates, including the DEBtool normalisation used in Dynamic Energy Budget models.
-    link: /manual/arrhenius
+  - title: 🔥 Temperature corrections
+    details: <a class="highlight-link">Arrhenius</a>, Sharpe-Schoolfield and Johnson-Lewin and Q<sub>10</sub> temperature corrections of rates, including the DEBtool normalisation used in Dynamic Energy Budget models.
+    link: /manual/temperature_correction
   - title: 📈 Performance curves
     details: <a class="highlight-link">Thermal performance curves</a> including the universal TPC of Arnoldi et al., Deutsch, Brière, Gaussian, Thomas, Pawar and Lactin models, with optima, critical limits and breadths.
     link: /manual/performance_curves
