@@ -141,14 +141,14 @@ full(35.0u"°C")
 
 == DEB
 
-The Sharpe-Schoolfield model as normalised in DEBtool, which returns exactly the reference rate at the reference
-temperature:
+The Sharpe-Schoolfield model as in DEBtool's `tempcorr`, which returns exactly the reference rate at the reference
+temperature, with low-temperature inactivation below it and high-temperature inactivation above:
 
 ```@example metabolic
-deb = sharpe_schoolfield_deb(activation = 0.65u"eV", reference_temperature = reference_temperature,
-                             low_temperature = 5.0u"°C", low_deactivation = 3.0u"eV",
-                             high_temperature = 40.0u"°C", high_deactivation = 7.0u"eV",
-                             rate_at_reference = reference_rate)
+deb = sharpe_schoolfield_deb_low_high(activation = 0.65u"eV", reference_temperature = reference_temperature,
+                                      low_temperature = 5.0u"°C", low_deactivation = 3.0u"eV",
+                                      high_temperature = 40.0u"°C", high_deactivation = 7.0u"eV",
+                                      rate_at_reference = reference_rate)
 deb(reference_temperature) == reference_rate, deb(35.0u"°C")
 ```
 

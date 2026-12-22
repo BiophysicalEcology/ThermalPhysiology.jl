@@ -151,7 +151,8 @@ r(T) = r_{ref} \exp\left(\frac{T_A}{T_{ref}} - \frac{T_A}{T}\right) \times
 ```
 
 This is [`SharpSchoolDEBLowHighModel`](@ref), built with [`sharpe_schoolfield_deb_low_high`](@ref);
-[`SharpSchoolDEBLowModel`](@ref) and [`SharpSchoolDEBHighModel`](@ref) have one limit each.
+[`SharpSchoolDEBLowModel`](@ref) and [`SharpSchoolDEBHighModel`](@ref) have one limit each. Their parameters, as those of all Arrhenius and
+``Q_{10}`` models, may be of any number type, so they can be fitted with automatic differentiation.
 
 ```@example arrhenius
 deb_low_high = sharpe_schoolfield_deb_low_high(activation = 0.65u"eV", reference_temperature = 20.0u"°C",
