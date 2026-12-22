@@ -1,8 +1,9 @@
 # ── Arrhenius-family temperature-correction models ────────────────────────────
 #
 # These models return a dimensionless correction factor (= 1 at T_ref).
-# Temperature fields are Quantity(K) (_KelvinQuantity); same-unit ratios auto-cancel
-# to bare Float64 under Unitful, so Tk must come from _to_kelvin (not _K) to match.
+# Temperature fields are Quantity(K) of one number type `K` (promoted by the keyword
+# constructors), so models can hold ModelParameters values or dual numbers; same-unit
+# ratios auto-cancel to bare numbers under Unitful, so Tk must come from _to_kelvin.
 # Kooijman (2000 §2.6): calling Arrhenius "mechanistic" for organisms overstates
 # the case — T_A is preferred over E_a to avoid false mechanistic connotations.
 
@@ -44,9 +45,9 @@ is biologically meaningful and must be supplied deliberately. Example:
 `ArrheniusModel(E_A::Unitful.Energy; T_ref)` is also available, converting an
 activation energy (e.g. `0.65u"eV"`) via [`ea_to_ta`](@ref).
 """
-struct ArrheniusModel <: AbstractArrheniusModel
-    T_A::_KelvinQuantity   # Arrhenius temperature; T_A = E_a / k_B
-    T_ref::_KelvinQuantity # reference temperature; correction = 1 here
+struct ArrheniusModel{K<:Unitful.Temperature} <: AbstractArrheniusModel
+    T_A::K   # Arrhenius temperature; T_A = E_a / k_B
+    T_ref::K # reference temperature; correction = 1 here
 end
 
 temperature_correction(m::ArrheniusModel, T) = exp(m.T_A / m.T_ref - m.T_A / _to_kelvin(T))
@@ -73,11 +74,11 @@ Formula from Schoolfield, Sharpe & Magnuson (1981). Example:
     SharpSchoolHighModel(T_A=9000.0u"K", T_ref=293.15u"K", T_H=318.15u"K",
                           T_AH=90000.0u"K", rate_at_reference=1.0u"d^-1")
 """
-struct SharpSchoolHighModel{R} <: AbstractArrheniusModel
-    T_A::_KelvinQuantity
-    T_ref::_KelvinQuantity
-    T_H::_KelvinQuantity     # high-temperature transition
-    T_AH::_KelvinQuantity    # Arrhenius temperature for high deactivation
+struct SharpSchoolHighModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_H::K     # high-temperature transition
+    T_AH::K    # Arrhenius temperature for high deactivation
     rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
 end
 
@@ -127,11 +128,11 @@ Sharpe-Schoolfield model with low-temperature enzyme suppression. Example:
     SharpSchoolLowModel(T_A=9000.0u"K", T_ref=293.15u"K", T_L=273.15u"K",
                          T_AL=50000.0u"K", rate_at_reference=1.0u"d^-1")
 """
-struct SharpSchoolLowModel{R} <: AbstractArrheniusModel
-    T_A::_KelvinQuantity
-    T_ref::_KelvinQuantity
-    T_L::_KelvinQuantity     # low-temperature transition
-    T_AL::_KelvinQuantity    # Arrhenius temperature for low deactivation
+struct SharpSchoolLowModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_L::K     # low-temperature transition
+    T_AL::K    # Arrhenius temperature for low deactivation
     rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
 end
 
@@ -202,13 +203,13 @@ Example:
                           T_AL=50000.0u"K", T_H=303.15u"K", T_AH=90000.0u"K",
                           rate_at_reference=1.0u"d^-1")
 """
-struct SharpSchoolFullModel{R} <: AbstractArrheniusModel
-    T_A::_KelvinQuantity
-    T_ref::_KelvinQuantity
-    T_L::_KelvinQuantity
-    T_AL::_KelvinQuantity
-    T_H::_KelvinQuantity
-    T_AH::_KelvinQuantity
+struct SharpSchoolFullModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_L::K
+    T_AL::K
+    T_H::K
+    T_AH::K
     rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
 end
 
@@ -238,7 +239,10 @@ so `temperature_correction(m, T_ref) == rate_at_reference` for any T_ref.
 Use this variant when fitting to rate data collected at a known reference temperature
 or when computing constant temperature equivalents within DEB.
 
-Reference: Kooijman (2010) DEB Theory §2.6; DEBtool_J `tempcorr.m`.
+Both terms act at all temperatures. DEBtool's `tempcorr` instead applies the low term
+only below `T_ref` and the high term only above: see [`SharpSchoolDEBLowHighModel`](@ref).
+
+Reference: Kooijman (2010) DEB Theory §2.6.
 
 Example:
 
@@ -246,13 +250,13 @@ Example:
                          T_AL=50000.0u"K", T_H=303.15u"K", T_AH=90000.0u"K",
                          rate_at_reference=1.0u"d^-1")
 """
-struct SharpSchoolDEBModel{R} <: AbstractArrheniusModel
-    T_A::_KelvinQuantity
-    T_ref::_KelvinQuantity
-    T_L::_KelvinQuantity
-    T_AL::_KelvinQuantity
-    T_H::_KelvinQuantity
-    T_AH::_KelvinQuantity
+struct SharpSchoolDEBModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_L::K
+    T_AL::K
+    T_H::K
+    T_AH::K
     rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
 end
 
@@ -350,11 +354,11 @@ high-deactivation Sharpe-Schoolfield form but historically distinct. Example:
     JohnsonLewinModel(T_A=9000.0u"K", T_ref=293.15u"K", T_H=318.15u"K",
                        T_AH=90000.0u"K", rate_at_reference=1.0u"d^-1")
 """
-struct JohnsonLewinModel{R} <: AbstractArrheniusModel
-    T_A::_KelvinQuantity
-    T_ref::_KelvinQuantity
-    T_H::_KelvinQuantity
-    T_AH::_KelvinQuantity
+struct JohnsonLewinModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_H::K
+    T_AH::K
     rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
 end
 
@@ -399,31 +403,188 @@ end
 # `nothing` — a mode switch (see temperature_correction docstring), not a stand-in value.
 
 ArrheniusModel(; T_A, T_ref) =
-    ArrheniusModel(_kelvin_param(T_A), _kelvin_param(T_ref))
+    ArrheniusModel(promote(_kelvin_param(T_A), _kelvin_param(T_ref))...)
 
 SharpSchoolHighModel(; T_A, T_ref, T_H, T_AH, rate_at_reference=nothing) = SharpSchoolHighModel(
-    _kelvin_param(T_A), _kelvin_param(T_ref),
-    _kelvin_param(T_H), _kelvin_param(T_AH), rate_at_reference,
+    promote(_kelvin_param(T_A), _kelvin_param(T_ref),
+        _kelvin_param(T_H), _kelvin_param(T_AH))..., rate_at_reference,
 )
 
 SharpSchoolLowModel(; T_A, T_ref, T_L, T_AL, rate_at_reference=nothing) = SharpSchoolLowModel(
-    _kelvin_param(T_A), _kelvin_param(T_ref),
-    _kelvin_param(T_L), _kelvin_param(T_AL), rate_at_reference,
+    promote(_kelvin_param(T_A), _kelvin_param(T_ref),
+        _kelvin_param(T_L), _kelvin_param(T_AL))..., rate_at_reference,
 )
 
 SharpSchoolFullModel(; T_A, T_ref, T_L, T_AL, T_H, T_AH, rate_at_reference=nothing) = SharpSchoolFullModel(
-    _kelvin_param(T_A), _kelvin_param(T_ref),
-    _kelvin_param(T_L), _kelvin_param(T_AL),
-    _kelvin_param(T_H), _kelvin_param(T_AH), rate_at_reference,
+    promote(_kelvin_param(T_A), _kelvin_param(T_ref),
+        _kelvin_param(T_L), _kelvin_param(T_AL),
+        _kelvin_param(T_H), _kelvin_param(T_AH))..., rate_at_reference,
 )
 
 SharpSchoolDEBModel(; T_A, T_ref, T_L, T_AL, T_H, T_AH, rate_at_reference=nothing) = SharpSchoolDEBModel(
-    _kelvin_param(T_A), _kelvin_param(T_ref),
-    _kelvin_param(T_L), _kelvin_param(T_AL),
-    _kelvin_param(T_H), _kelvin_param(T_AH), rate_at_reference,
+    promote(_kelvin_param(T_A), _kelvin_param(T_ref),
+        _kelvin_param(T_L), _kelvin_param(T_AL),
+        _kelvin_param(T_H), _kelvin_param(T_AH))..., rate_at_reference,
 )
 
 JohnsonLewinModel(; T_A, T_ref, T_H, T_AH, rate_at_reference=nothing) = JohnsonLewinModel(
-    _kelvin_param(T_A), _kelvin_param(T_ref),
-    _kelvin_param(T_H), _kelvin_param(T_AH), rate_at_reference,
+    promote(_kelvin_param(T_A), _kelvin_param(T_ref),
+        _kelvin_param(T_H), _kelvin_param(T_AH))..., rate_at_reference,
 )
+
+# ── DEBtool tempcorr forms ─────────────────────────────────────────────────────
+# DEBtool's `tempcorr` scales the Arrhenius factor by the ratio of the inactivation
+# term at T_ref to that at T, applying the low term only at or below T_ref and the
+# high term only above it, so the correction is 1 at T_ref.
+
+_low_ratio(T_ref, T_L, T_AL, Tk) = (1 + exp(T_AL / T_ref - T_AL / T_L)) / (1 + exp(T_AL / Tk - T_AL / T_L))
+_high_ratio(T_ref, T_H, T_AH, Tk) = (1 + exp(T_AH / T_H - T_AH / T_ref)) / (1 + exp(T_AH / T_H - T_AH / Tk))
+
+"""
+    SharpSchoolDEBLowModel(; T_A, T_ref, T_L, T_AL, rate_at_reference)
+
+Arrhenius correction with low-temperature suppression as in DEBtool's `tempcorr`:
+below `T_ref` the Arrhenius factor is scaled by
+
+    (1 + exp(T_AL/T_ref - T_AL/T_L)) / (1 + exp(T_AL/T - T_AL/T_L))
+
+and above `T_ref` it is the Arrhenius factor alone. Equal to 1 at `T_ref`. Example:
+
+    SharpSchoolDEBLowModel(T_A=8000.0u"K", T_ref=20.0u"°C", T_L=5.0u"°C", T_AL=20000.0u"K")
+
+Reference: Kooijman (2010) DEB Theory §1.2.2; DEBtool `tempcorr`.
+"""
+struct SharpSchoolDEBLowModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_L::K
+    T_AL::K
+    rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
+end
+
+function temperature_correction(m::SharpSchoolDEBLowModel, T)
+    Tk = _to_kelvin(T)
+    arrhenius = exp(m.T_A / m.T_ref - m.T_A / Tk)
+    low = _low_ratio(m.T_ref, m.T_L, m.T_AL, Tk)
+    _apply_rate(m.rate_at_reference, arrhenius * ifelse(Tk <= m.T_ref, low, one(low)))
+end
+(m::SharpSchoolDEBLowModel)(T) = temperature_correction(m, T)
+
+"""
+    SharpSchoolDEBHighModel(; T_A, T_ref, T_H, T_AH, rate_at_reference)
+
+Arrhenius correction with high-temperature inactivation as in DEBtool's `tempcorr`:
+above `T_ref` the Arrhenius factor is scaled by
+
+    (1 + exp(T_AH/T_H - T_AH/T_ref)) / (1 + exp(T_AH/T_H - T_AH/T))
+
+and at or below `T_ref` it is the Arrhenius factor alone. Equal to 1 at `T_ref`. Example:
+
+    SharpSchoolDEBHighModel(T_A=8000.0u"K", T_ref=20.0u"°C", T_H=33.0u"°C", T_AH=50000.0u"K")
+
+Reference: Kooijman (2010) DEB Theory §1.2.2; DEBtool `tempcorr`.
+"""
+struct SharpSchoolDEBHighModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_H::K
+    T_AH::K
+    rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
+end
+
+function temperature_correction(m::SharpSchoolDEBHighModel, T)
+    Tk = _to_kelvin(T)
+    arrhenius = exp(m.T_A / m.T_ref - m.T_A / Tk)
+    high = _high_ratio(m.T_ref, m.T_H, m.T_AH, Tk)
+    _apply_rate(m.rate_at_reference, arrhenius * ifelse(Tk > m.T_ref, high, one(high)))
+end
+(m::SharpSchoolDEBHighModel)(T) = temperature_correction(m, T)
+
+"""
+    SharpSchoolDEBLowHighModel(; T_A, T_ref, T_L, T_AL, T_H, T_AH, rate_at_reference)
+
+Arrhenius correction with low- and high-temperature inactivation as in DEBtool's
+`tempcorr`: the low-temperature ratio of [`SharpSchoolDEBLowModel`](@ref) applies at or
+below `T_ref`, the high-temperature ratio of [`SharpSchoolDEBHighModel`](@ref) above it.
+Equal to 1 at `T_ref`. [`SharpSchoolDEBModel`](@ref) instead applies both terms at all
+temperatures. Example:
+
+    SharpSchoolDEBLowHighModel(T_A=8000.0u"K", T_ref=20.0u"°C", T_L=5.0u"°C",
+                               T_AL=20000.0u"K", T_H=33.0u"°C", T_AH=50000.0u"K")
+
+Reference: Kooijman (2010) DEB Theory §1.2.2; DEBtool `tempcorr`.
+"""
+struct SharpSchoolDEBLowHighModel{K<:Unitful.Temperature,R} <: AbstractArrheniusModel
+    T_A::K
+    T_ref::K
+    T_L::K
+    T_AL::K
+    T_H::K
+    T_AH::K
+    rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
+end
+
+function temperature_correction(m::SharpSchoolDEBLowHighModel, T)
+    Tk = _to_kelvin(T)
+    arrhenius = exp(m.T_A / m.T_ref - m.T_A / Tk)
+    low = _low_ratio(m.T_ref, m.T_L, m.T_AL, Tk)
+    high = _high_ratio(m.T_ref, m.T_H, m.T_AH, Tk)
+    _apply_rate(m.rate_at_reference, arrhenius * ifelse(Tk <= m.T_ref, low, high))
+end
+(m::SharpSchoolDEBLowHighModel)(T) = temperature_correction(m, T)
+
+SharpSchoolDEBLowModel(; T_A, T_ref, T_L, T_AL, rate_at_reference=nothing) = SharpSchoolDEBLowModel(
+    promote(_kelvin_param(T_A), _kelvin_param(T_ref), _kelvin_param(T_L), _kelvin_param(T_AL))...,
+    rate_at_reference,
+)
+
+SharpSchoolDEBHighModel(; T_A, T_ref, T_H, T_AH, rate_at_reference=nothing) = SharpSchoolDEBHighModel(
+    promote(_kelvin_param(T_A), _kelvin_param(T_ref), _kelvin_param(T_H), _kelvin_param(T_AH))...,
+    rate_at_reference,
+)
+
+SharpSchoolDEBLowHighModel(; T_A, T_ref, T_L, T_AL, T_H, T_AH, rate_at_reference=nothing) =
+    SharpSchoolDEBLowHighModel(
+        promote(_kelvin_param(T_A), _kelvin_param(T_ref), _kelvin_param(T_L), _kelvin_param(T_AL),
+            _kelvin_param(T_H), _kelvin_param(T_AH))...,
+        rate_at_reference,
+    )
+
+"""
+    sharpe_schoolfield_deb_low(; activation, reference_temperature, low_temperature,
+                                 low_deactivation, rate_at_reference)
+
+Named constructor for [`SharpSchoolDEBLowModel`](@ref). `activation` and `low_deactivation`
+each accept either a Unitful temperature or energy (see [`sharpe_schoolfield_high`](@ref)).
+"""
+sharpe_schoolfield_deb_low(; activation, reference_temperature, low_temperature, low_deactivation,
+        rate_at_reference=nothing) =
+    SharpSchoolDEBLowModel(; T_A=_arrhenius_temperature(activation), T_ref=reference_temperature,
+        T_L=low_temperature, T_AL=_arrhenius_temperature(low_deactivation), rate_at_reference)
+
+"""
+    sharpe_schoolfield_deb_high(; activation, reference_temperature, high_temperature,
+                                  high_deactivation, rate_at_reference)
+
+Named constructor for [`SharpSchoolDEBHighModel`](@ref). `activation` and `high_deactivation`
+each accept either a Unitful temperature or energy (see [`sharpe_schoolfield_high`](@ref)).
+"""
+sharpe_schoolfield_deb_high(; activation, reference_temperature, high_temperature, high_deactivation,
+        rate_at_reference=nothing) =
+    SharpSchoolDEBHighModel(; T_A=_arrhenius_temperature(activation), T_ref=reference_temperature,
+        T_H=high_temperature, T_AH=_arrhenius_temperature(high_deactivation), rate_at_reference)
+
+"""
+    sharpe_schoolfield_deb_low_high(; activation, reference_temperature,
+                                      low_temperature, low_deactivation,
+                                      high_temperature, high_deactivation, rate_at_reference)
+
+Named constructor for [`SharpSchoolDEBLowHighModel`](@ref). `activation`,
+`low_deactivation` and `high_deactivation` each accept either a Unitful temperature or
+energy (see [`sharpe_schoolfield_high`](@ref)).
+"""
+sharpe_schoolfield_deb_low_high(; activation, reference_temperature, low_temperature, low_deactivation,
+        high_temperature, high_deactivation, rate_at_reference=nothing) =
+    SharpSchoolDEBLowHighModel(; T_A=_arrhenius_temperature(activation), T_ref=reference_temperature,
+        T_L=low_temperature, T_AL=_arrhenius_temperature(low_deactivation),
+        T_H=high_temperature, T_AH=_arrhenius_temperature(high_deactivation), rate_at_reference)

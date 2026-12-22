@@ -39,9 +39,9 @@ the organism, via the environment that the organism constructs through its morph
 Dynamic Energy Budget models correct all their rates for body temperature.
 [DEBtool_J.jl](https://github.com/add-my-pet/DEBtool_J.jl), the Julia version of the DEBtool software of the
 [Add-my-Pet](https://www.bio.vu.nl/thb/deb/deblab/add_my_pet/) collection, will use ThermalPhysiology.jl for its
-temperature corrections. [`ArrheniusModel`](@ref) and
-[`SharpSchoolDEBModel`](@ref) follow the `tempcorr` convention of DEBtool, so parameters estimated for a species in
-Add-my-Pet can be used directly. For DEB parameter estimation from data collected at fluctuating temperatures, the
+temperature corrections. [`ArrheniusModel`](@ref), [`SharpSchoolDEBLowModel`](@ref),
+[`SharpSchoolDEBHighModel`](@ref) and [`SharpSchoolDEBLowHighModel`](@ref) are the `tempcorr` function of DEBtool,
+so parameters estimated for a species in Add-my-Pet can be used directly. For DEB parameter estimation from data collected at fluctuating temperatures, the
 [constant temperature equivalent](fluctuating.md) converts a body temperature series to the constant temperature DEBtool
 expects for 'zero-variate' data.
 

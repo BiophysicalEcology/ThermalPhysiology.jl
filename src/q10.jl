@@ -2,14 +2,11 @@
 #
 # Q10^((T - T_ref)/10 K): a fixed factor per 10 K.
 
-# Slope of a logistic inactivation term, per K
-const _PerKelvinQuantity = typeof(1.0u"K^-1")
-
-_q10_param(x::Real) = x > 0 ? Float64(x) :
+_q10_param(x::Real) = x > 0 ? float(x) :
     throw(ArgumentError("Q10 must be positive (got $x)."))
 _q10_param(x::Unitful.Quantity) = throw(ArgumentError("Q10 is a ratio and takes no units (got $x)."))
 
-_per_kelvin_param(x::Unitful.Quantity) = Float64(ustrip(u"K^-1", x)) * u"K^-1"
+_per_kelvin_param(x::Unitful.Quantity) = float(ustrip(u"K^-1", x)) * u"K^-1"
 _per_kelvin_param(x::Real) = throw(ArgumentError(
     "inactivation slopes must carry units, e.g. `0.3u\"K^-1\"` (got bare value $x)."
 ))
@@ -31,9 +28,9 @@ to 1 at `T_ref`:
 
     Q10Model(Q10=2.0, T_ref=25.0u"°C")
 """
-struct Q10Model <: AbstractQ10Model
-    Q10::Float64
-    T_ref::_KelvinQuantity
+struct Q10Model{Q<:Real,K<:Unitful.Temperature} <: AbstractQ10Model
+    Q10::Q
+    T_ref::K
 end
 
 temperature_correction(m::Q10Model, T) = _q10_factor(m.Q10, m.T_ref, T)
@@ -61,13 +58,13 @@ factor. Example (C4 photosynthesis, Collatz et al. 1992):
 References: Collatz, Ball, Grivet & Berry (1991) Agric For Meteorol 54:107;
 Collatz, Ribas-Carbo & Berry (1992) Aust J Plant Physiol 19:519.
 """
-struct Q10InactivationModel{R} <: AbstractQ10Model
-    Q10::Float64
-    T_ref::_KelvinQuantity
-    T_L::_KelvinQuantity
-    s_L::_PerKelvinQuantity
-    T_H::_KelvinQuantity
-    s_H::_PerKelvinQuantity
+struct Q10InactivationModel{Q<:Real,K<:Unitful.Temperature,S,R} <: AbstractQ10Model
+    Q10::Q
+    T_ref::K
+    T_L::K
+    s_L::S                   # slope of the logistic inactivation terms, per K
+    T_H::K
+    s_H::S
     rate_at_reference::R     # Real, Unitful rate, or nothing for bare correction
 end
 
@@ -79,11 +76,11 @@ function temperature_correction(m::Q10InactivationModel, T)
 end
 (m::Q10InactivationModel)(T) = temperature_correction(m, T)
 
-Q10InactivationModel(; Q10, T_ref, T_L, s_L, T_H, s_H, rate_at_reference=nothing) = Q10InactivationModel(
-    _q10_param(Q10), _kelvin_param(T_ref),
-    _kelvin_param(T_L), _per_kelvin_param(s_L),
-    _kelvin_param(T_H), _per_kelvin_param(s_H), rate_at_reference,
-)
+function Q10InactivationModel(; Q10, T_ref, T_L, s_L, T_H, s_H, rate_at_reference=nothing)
+    T_ref, T_L, T_H = promote(_kelvin_param(T_ref), _kelvin_param(T_L), _kelvin_param(T_H))
+    s_L, s_H = promote(_per_kelvin_param(s_L), _per_kelvin_param(s_H))
+    return Q10InactivationModel(_q10_param(Q10), T_ref, T_L, s_L, T_H, s_H, rate_at_reference)
+end
 
 """
     q10_inactivation(; q10, reference_temperature, low_temperature, low_slope,

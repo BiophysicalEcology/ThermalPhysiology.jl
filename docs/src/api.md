@@ -31,6 +31,12 @@ SharpSchoolFullModel
 sharpe_schoolfield
 SharpSchoolDEBModel
 sharpe_schoolfield_deb
+SharpSchoolDEBLowModel
+sharpe_schoolfield_deb_low
+SharpSchoolDEBHighModel
+sharpe_schoolfield_deb_high
+SharpSchoolDEBLowHighModel
+sharpe_schoolfield_deb_low_high
 JohnsonLewinModel
 johnson_lewin
 ```
