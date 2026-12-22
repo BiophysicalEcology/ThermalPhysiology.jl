@@ -55,9 +55,33 @@ const THERMAL_REGISTRY = Dict{Symbol, ThermalModelEntry}(
         "Sharpe-Schoolfield (DEBtool)",
         SharpSchoolDEBModel,
         :arrhenius,
-        "DEBtool-normalised: numerator correction ensures k(T_ref) = rate_at_reference exactly; used in tempcorr",
+        "Normalised to k(T_ref) = rate_at_reference; low and high terms act at all temperatures",
         [:T_A, :T_ref, :T_L, :T_AL, :T_H, :T_AH, :rate_at_reference],
-        "Kooijman (2010) DEB Theory §2.6; DEBtool_J tempcorr.m"
+        "Kooijman (2010) DEB Theory §2.6"
+    ),
+    :sharpe_schoolfield_deb_low => ThermalModelEntry(
+        "Sharpe-Schoolfield (DEBtool tempcorr, low)",
+        SharpSchoolDEBLowModel,
+        :arrhenius,
+        "Arrhenius with DEBtool's low-temperature ratio below T_ref; 1 at T_ref",
+        [:T_A, :T_ref, :T_L, :T_AL, :rate_at_reference],
+        "Kooijman (2010) DEB Theory §1.2.2; DEBtool tempcorr"
+    ),
+    :sharpe_schoolfield_deb_high => ThermalModelEntry(
+        "Sharpe-Schoolfield (DEBtool tempcorr, high)",
+        SharpSchoolDEBHighModel,
+        :arrhenius,
+        "Arrhenius with DEBtool's high-temperature ratio above T_ref; 1 at T_ref",
+        [:T_A, :T_ref, :T_H, :T_AH, :rate_at_reference],
+        "Kooijman (2010) DEB Theory §1.2.2; DEBtool tempcorr"
+    ),
+    :sharpe_schoolfield_deb_low_high => ThermalModelEntry(
+        "Sharpe-Schoolfield (DEBtool tempcorr, low and high)",
+        SharpSchoolDEBLowHighModel,
+        :arrhenius,
+        "Arrhenius with DEBtool's low ratio below T_ref and high ratio above; 1 at T_ref",
+        [:T_A, :T_ref, :T_L, :T_AL, :T_H, :T_AH, :rate_at_reference],
+        "Kooijman (2010) DEB Theory §1.2.2; DEBtool tempcorr"
     ),
     :johnson_lewin => ThermalModelEntry(
         "Johnson-Lewin",

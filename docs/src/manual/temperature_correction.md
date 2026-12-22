@@ -123,8 +123,8 @@ full.([0.0, 20.0, 40.0] .* u"°C")
 
 == DEB
 
-[`SharpSchoolDEBModel`](@ref), built with [`sharpe_schoolfield_deb`](@ref), is normalised as in the `tempcorr`
-function of DEBtool, without the ``T/T_{ref}`` factor, so that the rate at ``T_{ref}`` is exactly ``r_{ref}``:
+[`SharpSchoolDEBModel`](@ref), built with [`sharpe_schoolfield_deb`](@ref), is normalised without the
+``T/T_{ref}`` factor, so that the rate at ``T_{ref}`` is exactly ``r_{ref}``:
 
 ```math
 r(T) = r_{ref} \exp\left(\frac{T_A}{T_{ref}} - \frac{T_A}{T}\right)
@@ -137,6 +137,27 @@ deb = sharpe_schoolfield_deb(activation = 0.65u"eV", reference_temperature = 20.
                              low_temperature = 5.0u"°C", low_deactivation = 3.0u"eV",
                              high_temperature = 35.0u"°C", high_deactivation = 7.0u"eV")
 deb.([0.0, 20.0, 40.0] .* u"°C")
+```
+
+DEBtool's `tempcorr` applies the low-temperature term only at or below ``T_{ref}`` and the high-temperature term only
+above it, each as the ratio of its value at ``T_{ref}`` to that at ``T``:
+
+```math
+r(T) = r_{ref} \exp\left(\frac{T_A}{T_{ref}} - \frac{T_A}{T}\right) \times
+\begin{cases}
+\dfrac{1 + \exp\left(T_{AL}/T_{ref} - T_{AL}/T_L\right)}{1 + \exp\left(T_{AL}/T - T_{AL}/T_L\right)} & T \le T_{ref} \\[2ex]
+\dfrac{1 + \exp\left(T_{AH}/T_H - T_{AH}/T_{ref}\right)}{1 + \exp\left(T_{AH}/T_H - T_{AH}/T\right)} & T > T_{ref}
+\end{cases}
+```
+
+This is [`SharpSchoolDEBLowHighModel`](@ref), built with [`sharpe_schoolfield_deb_low_high`](@ref);
+[`SharpSchoolDEBLowModel`](@ref) and [`SharpSchoolDEBHighModel`](@ref) have one limit each.
+
+```@example arrhenius
+deb_low_high = sharpe_schoolfield_deb_low_high(activation = 0.65u"eV", reference_temperature = 20.0u"°C",
+                                               low_temperature = 5.0u"°C", low_deactivation = 3.0u"eV",
+                                               high_temperature = 35.0u"°C", high_deactivation = 7.0u"eV")
+deb_low_high.([0.0, 20.0, 40.0] .* u"°C")
 ```
 
 == Johnson-Lewin

@@ -2,6 +2,7 @@ using ThermalPhysiology
 using Test
 using Unitful
 using Random
+using ForwardDiff
 
 @testset "ThermalPhysiology.jl" begin
 
@@ -109,6 +110,41 @@ using Random
     end
 
     # ── Universal TPC ──────────────────────────────────────────────────────────
+    @testset "DEBtool tempcorr forms" begin
+        # Values from DEBtool_J's tempcorr (ArrheniusResponse, LowTorporResponse,
+        # HighTorporResponse, LowAndHighTorporResponse) at 0, 10, 20, 25, 35 and 40 °C
+        T_A, T_ref, T_L, T_AL, T_H, T_AH = 8000.0u"K", 293.15u"K", 278.15u"K", 20000.0u"K", 306.15u"K", 50000.0u"K"
+        temperatures = [0.0, 10.0, 20.0, 25.0, 35.0, 40.0] .* u"°C"
+        debtool = (
+            ArrheniusModel(; T_A, T_ref) =>
+                [0.1355853912273713, 0.3814435316537003, 1.0, 1.580358800054311, 3.7750021178822415, 5.7140089000747665],
+            SharpSchoolDEBLowModel(; T_A, T_ref, T_L, T_AL) =>
+                [0.029393566849713185, 0.3053075398853674, 1.0, 1.580358800054311, 3.7750021178822415, 5.7140089000747665],
+            SharpSchoolDEBHighModel(; T_A, T_ref, T_H, T_AH) =>
+                [0.1355853912273713, 0.3814435316537003, 1.0, 1.5619680976177686, 0.9720427996058513, 0.14474987675813622],
+            SharpSchoolDEBLowHighModel(; T_A, T_ref, T_L, T_AL, T_H, T_AH) =>
+                [0.029393566849713185, 0.3053075398853674, 1.0, 1.5619680976177686, 0.9720427996058513, 0.14474987675813622],
+        )
+        for (model, expected) in debtool
+            @test temperature_correction.(Ref(model), temperatures) ≈ expected rtol = 1e-12
+        end
+        model = sharpe_schoolfield_deb_low_high(activation=T_A, reference_temperature=T_ref, low_temperature=T_L,
+            low_deactivation=T_AL, high_temperature=T_H, high_deactivation=T_AH, rate_at_reference=0.5u"d^-1")
+        @test temperature_correction(model, 35.0u"°C") ≈ 0.5u"d^-1" * last(debtool).second[5]
+    end
+
+    @testset "Parameters of any number type" begin
+        # Dual numbers, as in automatic differentiation of a fit
+        T_A = 8000.0u"K"
+        dT_A = ForwardDiff.derivative(t -> temperature_correction(ArrheniusModel(T_A=t * u"K", T_ref=293.15u"K"), 25.0u"°C"),
+            ustrip(u"K", T_A))
+        @test dT_A ≈ (1 / 293.15 - 1 / 298.15) * temperature_correction(ArrheniusModel(; T_A, T_ref=293.15u"K"), 25.0u"°C")
+        dQ10 = ForwardDiff.derivative(q -> temperature_correction(Q10Model(Q10=q, T_ref=20.0u"°C"), 30.0u"°C"), 2.0)
+        @test dQ10 ≈ 1.0
+        # Mixed number types are promoted
+        @test ArrheniusModel(T_A=8000u"K", T_ref=293.15u"K").T_A isa typeof(1.0u"K")
+    end
+
     @testset "UniversalTPCModel" begin
         m = utpc(optimal_temperature=30.0u"°C", thermal_breadth=10.0u"K", maximum_performance=2.0)
         @test thermal_performance(m, 30.0u"°C") ≈ 2.0   # peak at T_opt
