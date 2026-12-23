@@ -13,7 +13,7 @@ using CairoMakie
 Gregg (1981) measured egg development time at constant temperatures:
 
 ```@example locust
-using ThermalPhysiology, CSV, DataFrames, Statistics, Unitful
+using ThermalPhysiology, CSV, DataFrames, LsqFit, Statistics, Unitful
 
 eggs = CSV.read(joinpath(pkgdir(ThermalPhysiology), "docs", "src", "data", "chortoicetes_egg_development.csv"), DataFrame)
 ```

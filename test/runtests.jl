@@ -3,6 +3,7 @@ using Test
 using Unitful
 using Random
 using ForwardDiff
+using LsqFit
 
 @testset "ThermalPhysiology.jl" begin
 

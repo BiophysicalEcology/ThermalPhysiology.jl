@@ -1,4 +1,5 @@
-using LsqFit: curve_fit
+# Nonlinear least squares, with a method in the LsqFit extension
+function _curve_fit end
 using Statistics: mean, median
 
 # ── Data container types ───────────────────────────────────────────────────────
@@ -98,7 +99,7 @@ end
 """
     fit_thermal_performance_curve(ModelType, temperatures, rates; initial_parameters=nothing)
 
-Fit a TPC model to data using nonlinear least squares (LsqFit.jl).
+Fit a TPC model to data using nonlinear least squares. Needs LsqFit.jl: `using LsqFit`.
 
 Returns a fitted instance of `ModelType`.
 `temperatures` must be Unitful temperature quantities (bare numbers are
@@ -114,9 +115,9 @@ function fit_thermal_performance_curve(::Type{M}, temperatures, rates;
     p0 = isnothing(initial_parameters) ? _tpc_initial_parameters(M, Tc, y) : Float64.(initial_parameters)
     model_fn(T_vec, p) = [_tpc_predict(M, t, p) for t in T_vec]
     fit = if isnothing(weights)
-        curve_fit(model_fn, Tc, y, p0)
+        _curve_fit(model_fn, Tc, y, p0)
     else
-        curve_fit(model_fn, Tc, y, Float64.(weights), p0)
+        _curve_fit(model_fn, Tc, y, Float64.(weights), p0)
     end
     _tpc_from_params(M, fit.param)
 end
@@ -288,8 +289,9 @@ end
     fit_thermal_performance_curve(SharpSchoolFullModel, temperatures, rates; ...)
     fit_thermal_performance_curve(SharpSchoolDEBModel, temperatures, rates; ...)
 
-Fit a Sharpe-Schoolfield model using NLS (LsqFit.jl) with graphical initial parameter
+Fit a Sharpe-Schoolfield model using NLS with graphical initial parameter
 estimates from the Arrhenius plot (Schoolfield, Sharpe & Magnuson 1981, Figure 2).
+Needs LsqFit.jl: `using LsqFit`.
 
 Keyword arguments:
 - `T_ref`: reference temperature (Unitful quantity or bare Kelvin); default `298.15u"K"` (25 °C).
@@ -318,13 +320,13 @@ function fit_thermal_performance_curve(::Type{M}, temperatures, rates;
 
     if log_transform
         log_model_fn(T_vec, p) = [log(_ss_predict(M, t + 273.15, p, T_ref_K)) for t in T_vec]
-        fit = curve_fit(log_model_fn, Tc, log.(y), p0)
+        fit = _curve_fit(log_model_fn, Tc, log.(y), p0)
     else
         model_fn(T_vec, p) = [_ss_predict(M, t + 273.15, p, T_ref_K) for t in T_vec]
         fit = if isnothing(weights)
-            curve_fit(model_fn, Tc, y, p0)
+            _curve_fit(model_fn, Tc, y, p0)
         else
-            curve_fit(model_fn, Tc, y, Float64.(weights), p0)
+            _curve_fit(model_fn, Tc, y, Float64.(weights), p0)
         end
     end
 
@@ -377,7 +379,7 @@ times/LT50s, then regress" workflow that [`StaticKnockdownData`](@ref) expects).
 
 Rows sharing the same `(temperature, exposure_time)` are pooled into one cell
 (fraction alive, weighted by replicate count `n`), then `(z_value,
-reference_ctmax, steepness)` are fit via weighted NLS (LsqFit.jl) to the
+reference_ctmax, steepness)` are fit via weighted NLS, which needs LsqFit.jl (`using LsqFit`), to the
 log-logistic dose-response
 
     P(alive | T, t) = 1 / (1 + (t / survival_time(T; z, ctmax, reference_duration))^steepness)
@@ -432,7 +434,7 @@ function fit_thermal_death_time_curve(data::BinarySurvivalData;
     end
 
     p0  = [initial_z, ref_ctmax0, initial_steepness]
-    fit = curve_fit(predict_alive, Tt, frac, n_obs, p0)
+    fit = _curve_fit(predict_alive, Tt, frac, n_obs, p0)
     z_fit, ref_fit, _ = fit.param
 
     T_inc = isnothing(incipient_temperature) ? minimum(data.temperatures) - 5.0 : _strict_C(incipient_temperature)
@@ -449,7 +451,7 @@ end
 
 Fit a `LogLinearTDTModel` from dynamic CTmax measurements (Jørgensen 2021 Eq. 7a).
 
-- ≥3 ramp rates: NLS via LsqFit.jl
+- ≥3 ramp rates: NLS, which needs LsqFit.jl: `using LsqFit`
 - 2 ramp rates: Roots.jl (multiroot)
 - 1 ramp rate: algebraic inverse of Eq. 7a (requires reference_ctmax guess = mean dCTmax - 1°C)
 """
@@ -473,7 +475,7 @@ function fit_thermal_death_time_curve(data::DynamicKnockdownData;
 
     if length(rr) >= 3
         p0 = [initial_z, mean(dctm) - 1.0]
-        fit = curve_fit((_, p) -> predict_dctmax(p[1], p[2]), ones(length(rr)), dctm, p0)
+        fit = _curve_fit((_, p) -> predict_dctmax(p[1], p[2]), ones(length(rr)), dctm, p0)
         z_fit, ref_fit = fit.param
     elseif length(rr) == 2
         # Two-equation system: scan z, solve for ref_ctmax at each ramp rate

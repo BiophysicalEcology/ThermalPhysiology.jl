@@ -4,6 +4,7 @@
 #   julia --project=. examples/tpc_tdt_overview.jl
 
 using ThermalPhysiology
+using LsqFit
 using Unitful
 
 # ─────────────────────────────────────────────────────────────────────────────
