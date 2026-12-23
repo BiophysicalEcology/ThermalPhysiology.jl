@@ -3,6 +3,7 @@ using Test
 using Unitful
 using Random
 using ForwardDiff
+using LsqFit
 
 @testset "ThermalPhysiology.jl" begin
 
@@ -484,6 +485,47 @@ using ForwardDiff
         # of the strict _kelvin_param (T_ref=298.15 → 571.3 K).
         @test_throws ArgumentError fit_thermal_performance_curve(
             SharpSchoolFullModel, temps, rates; T_ref=298.15)
+    end
+
+    # ── Weighted and absolute-residual fits ───────────────────────────────────
+    @testset "fit_thermal_performance_curve with weights" begin
+        # An outlier with negligible weight does not move the fit
+        m_true = Briere1Model(rate_constant=0.0002, minimum_temperature=10.0u"°C", maximum_temperature=38.0u"°C")
+        temps = collect(12.0:2.0:36.0) .* u"°C"
+        rates = thermal_performance.(Ref(m_true), temps)
+        rates[7] *= 3
+        weights = ones(length(rates)); weights[7] = 1e-8
+        m_fit = fit_thermal_performance_curve(Briere1Model, temps, rates; weights)
+        @test thermal_performance(m_fit, 25.0u"°C") ≈ thermal_performance(m_true, 25.0u"°C") rtol=1e-3
+    end
+
+    @testset "fit_thermal_performance_curve (SharpSchoolFullModel, absolute residuals)" begin
+        m_true = SharpSchoolFullModel(T_A=5000.0u"K", T_ref=298.15u"K", T_L=291.0u"K",
+                                      T_AL=26000.0u"K", T_H=316.5u"K", T_AH=100000.0u"K",
+                                      rate_at_reference=0.28)
+        temps = collect(8.0:4.0:46.0) .* u"°C"
+        rates = temperature_correction.(Ref(m_true), temps)
+        m_fit = fit_thermal_performance_curve(SharpSchoolFullModel, temps, rates;
+            T_ref=298.15u"K", log_transform=false)
+        @test ustrip(u"K", m_fit.T_A) ≈ 5000.0 rtol=0.02
+        @test temperature_correction(m_fit, 25.0u"°C") ≈ temperature_correction(m_true, 25.0u"°C") rtol=0.01
+        # With weights, an outlier with negligible weight does not move the fit
+        outlying = copy(rates); outlying[5] *= 3
+        weights = ones(length(rates)); weights[5] = 1e-8
+        m_weighted = fit_thermal_performance_curve(SharpSchoolFullModel, temps, outlying;
+            T_ref=298.15u"K", log_transform=false, weights)
+        @test temperature_correction(m_weighted, 25.0u"°C") ≈ temperature_correction(m_true, 25.0u"°C") rtol=0.01
+    end
+
+    @testset "fit_thermal_death_time_curve (dynamic, three or more ramp rates)" begin
+        m_true = log_linear_tdt(z_value=4.0u"K", reference_ctmax=39.0u"°C", reference_duration=60.0u"minute",
+                                incipient_temperature=30.0u"°C")
+        ramps = [0.05, 0.1, 0.25, 0.5] .* u"K/minute"
+        ctmax = [dynamic_ctmax(m_true, r; start_temperature=30.0u"°C") for r in ramps]
+        data = DynamicKnockdownData(ramp_rates=ramps, dynamic_ctmax_values=ctmax, start_temperature=30.0u"°C")
+        m_fit = fit_thermal_death_time_curve(data; reference_duration=60.0u"minute")
+        @test m_fit.z_value ≈ 4.0u"K" atol=0.05u"K"
+        @test m_fit.reference_ctmax ≈ 39.0u"°C" atol=0.05u"°C"
     end
 
     # ── Unit-safety regressions ────────────────────────────────────────────────

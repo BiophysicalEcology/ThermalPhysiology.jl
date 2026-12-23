@@ -77,4 +77,10 @@ export THERMAL_REGISTRY, model_names, thermal_models
 # Unit utilities
 export ea_to_ta, ta_to_ea
 
+function __init__()
+    Base.Experimental.register_error_hint(MethodError) do io, exc, argtypes, kwargs
+        exc.f === _curve_fit && print(io, "\nFitting by nonlinear least squares needs LsqFit.jl: run `using LsqFit`.")
+    end
+end
+
 end # module ThermalPhysiology

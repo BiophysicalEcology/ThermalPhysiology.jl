@@ -128,9 +128,11 @@ uconvert(u"°C", constant_temperature_equivalent(arrhenius, body_temperatures))
 
 ## Fitting
 
-Models can be fitted to data, for example a performance curve to measured rates:
+Models can be fitted to data, for example a performance curve to measured rates. Nonlinear fits need
+[LsqFit.jl](https://github.com/JuliaNLSolvers/LsqFit.jl) loaded:
 
 ```@example get_started
+using LsqFit
 temperatures = [5, 10, 15, 20, 25, 30, 35, 40] .* u"°C"
 rates = [0.05, 0.2, 0.4, 0.62, 0.85, 1.0, 0.72, 0.0]
 fitted = fit_thermal_performance_curve(UniversalTPCModel, temperatures, rates)

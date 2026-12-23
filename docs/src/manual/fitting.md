@@ -2,11 +2,12 @@
 
 Performance curves, thermal death time curves and tolerance landscapes can be fitted to experimental data, by
 nonlinear least squares with [LsqFit.jl](https://github.com/JuliaNLSolvers/LsqFit.jl), or by ordinary least squares
-where the model is linear. The examples here fit data simulated from known models, with added noise.
+where the model is linear. Nonlinear fits need LsqFit loaded: `using LsqFit`. The examples here fit data simulated
+from known models, with added noise.
 
 ```@setup fitting
 using Main.FigureHelpers
-using CairoMakie, Random, ThermalPhysiology, Unitful
+using CairoMakie, LsqFit, Random, ThermalPhysiology, Unitful
 Random.seed!(1234)
 ```
 
